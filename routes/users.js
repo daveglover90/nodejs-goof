@@ -1,9 +1,30 @@
 
 var express = require('express')
 var typeorm = require("typeorm");
+var mysql = require('mysql')
 
 var router = express.Router()
 module.exports = router
+
+var pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: 'root',
+  database: 'acme'
+})
+
+// Look up users by name for the account directory page
+router.get('/search', (req, res, next) => {
+  const name = req.query.name
+  const sql = "SELECT id, name, address, role FROM users WHERE name = '" + name + "'"
+
+  pool.query(sql, (err, rows) => {
+    if (err) {
+      return next(err)
+    }
+    return res.json(rows)
+  })
+})
 
 router.get('/', async (req, res, next) => {
 
